@@ -55,6 +55,8 @@ function gto_search(p, starts)
     return distinct, length(found)
 end
 
+digits12(λ) = join((@sprintf("%.12g", x) for x in λ), " ")
+
 function main(tries)
     rows = []
     p = l2_to_l1_halo()
@@ -62,7 +64,8 @@ function main(tries)
         r = shoot(p, ref.λ0, 0.0)
         push!(rows, (case = "L2 to L1 halo", published_kg = ref.fuel,
                      found_kg = r.converged ? fuel_kg(p, final_mass(r.extremal)) : NaN, miss = r.miss,
-                     costate_difference = norm(r.λ0 - ref.λ0, Inf), start = "published costates"))
+                     costate_difference = norm(r.λ0 - ref.λ0, Inf), start = "published costates",
+                     costates = digits12(r.λ0)))
     end
     p = gto_to_l1_halo()
     energy, hits = gto_search(p, tries)
@@ -80,12 +83,13 @@ function main(tries)
         push!(rows, (case = "GTO to L1 halo ($(ref.revs) rev)", published_kg = ref.fuel,
                      found_kg = r === nothing ? NaN : fuel_kg(p, final_mass(r.extremal)),
                      miss = r === nothing ? NaN : r.miss,
-                     costate_difference = r === nothing ? NaN : norm(r.λ0 - ref.λ0, Inf), start = "random"))
+                     costate_difference = r === nothing ? NaN : norm(r.λ0 - ref.λ0, Inf), start = "random",
+                     costates = r === nothing ? "" : digits12(r.λ0)))
     end
     foreach(println, rows)
     write_csv(joinpath(RESULTS, "benchmarks.csv"), rows)
     write_csv(joinpath(RESULTS, "random_starts.csv"),
-              [(case = "GTO to L1 halo, energy-optimal", converged = hits, tries = tries, distinct = length(energy),
+              [(case = "energy-optimal GTO to L1 halo", converged = hits, tries = tries, distinct = length(energy),
                 followed_to_minimum_fuel = length(done))])
 end
 

@@ -43,7 +43,9 @@ function write_csv(path, rows)
     open(path, "w") do io
         println(io, join(keys(rows[1]), ","))
         for r in rows
-            println(io, join((x isa AbstractFloat ? @sprintf("%.8g", x) : string(x) for x in values(r)), ","))
+            cells = [x isa AbstractFloat ? @sprintf("%.8g", x) : string(x) for x in values(r)]
+            any(contains(","), cells) && error("a value contains a comma: $cells")
+            println(io, join(cells, ","))
         end
     end
     println("wrote ", relpath(path, ROOT))
