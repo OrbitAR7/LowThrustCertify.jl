@@ -10,8 +10,9 @@ it or doesn't.
 **Main result.** On a 12.7-day transfer between halo orbits, SCP converged in 64
 of 80 cold starts (40 random coasting guesses, each on 30 and 60 intervals). The
 check confirmed 62 of those as one of two published solutions, and rejected the
-other two, which had converged to the same trajectory near 77 kg. With 60 intervals the convex answers cost 0.01 to 0.11 kg
-more fuel than the exact extremals. Convergence and fuel are not enough to trust
+other two, which had converged to the same trajectory near 77 kg. On 60 intervals
+the confirmed convex answers cost 0.01 to 0.14 kg more fuel than the exact
+extremals. Convergence and fuel are not enough to trust
 an answer, though: from one converged solution at 35.5 kg, shooting went to a
 different extremal that burns 61.3 kg.
 
@@ -137,5 +138,8 @@ julia --project=scripts scripts/reproduce_all.jl
 ```
 
 This takes about 40 minutes on four cores and needs no data. Tests:
-`julia --project=. -e 'using Pkg; Pkg.test()'`. References are in
+`julia --project=. -e 'using Pkg; Pkg.test()'`. The committed manifests are for
+Julia 1.12. On 1.10 or 1.11, delete `Manifest.toml` and run
+`julia --project=. .github/install_sources.jl` before the tests. The scripts have
+only been run on 1.12. References are in
 [docs/references.bib](docs/references.bib).
