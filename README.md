@@ -76,10 +76,11 @@ solution never turned up in 600 starts.
 The 35.34 kg solution passes at 15, 20 and 30 intervals and fails at 40, where
 shooting lands on the 61.27 kg solution. The 81.28 kg solution passes at 40, fails
 at 50 and 60, and passes again at 80. It has a four-hour coast at its closest
-pass by the Moon, and the costates depend on where the mesh points fall around it.
+pass by the Moon, and I suspect the result depends on where the mesh points fall
+around it, but I haven't tested that.
 
-**Cheap checks miss the failures.** In all six converged runs that shooting did not
-confirm, the switching function had the right sign on every interval that was
+**Cheap checks miss the failures.** In all six converged runs of this sweep that
+shooting did not confirm, the switching function had the right sign on every interval that was
 fully on or off. In five of the six the thrust was within 1.4° rms of the
 optimal direction. Those two tests alone would have passed them.
 
