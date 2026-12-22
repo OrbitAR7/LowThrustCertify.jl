@@ -194,7 +194,8 @@ thrust vectors) and `σ` (N thrust levels) on the mesh `times`.
 
 Each iteration linearizes the dynamics about the current point and solves a
 second-order cone program. Gaps between intervals carry the L1 penalty `weight`,
-which is lowered to 1.5 times the largest multiplier once the gaps are small.
+which is lowered to 1.5 times the largest multiplier once the gaps are small
+and raised again if the iterates settle with gaps left.
 The step carries two quadratic terms: the convex part of the Lagrangian's
 curvature, and `ρ/2 ‖step‖²` with ρ starting at `stiffness` and adapted to the
 ratio of real to predicted decrease. A step that falls short of its prediction
@@ -259,6 +260,15 @@ function solve_convex(p::Transfer, times::AbstractVector, X::AbstractMatrix, W::
             if maximum(abs, _defects(lin, X)) < 1e-4
                 needed = 1.5 * max(maximum(abs, multipliers), 1.0)
                 needed < weight && (weight = needed; J = cost(lin, X))
+            end
+            # The penalty holds every multiplier within ±weight. If one sits at that
+            # bound and the iterates have settled with gaps left, the weight is too
+            # small to close them.
+            if pull < 1e-4 && maximum(abs, _defects(lin, X)) > defect_tol &&
+               maximum(abs, multipliers) > 0.99 * weight
+                weight > 1e4 && return finish(false, k, "the gaps cannot be closed from this guess")
+                weight *= 3
+                J = cost(lin, X)
             end
             if curvature && maximum(abs, _defects(lin, X)) < 1e-2
                 M = _control_curvature(p, times, lin, X, W, σ, multipliers)

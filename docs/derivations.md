@@ -75,8 +75,10 @@ or C.
 The L1 penalty is exact when W exceeds the largest multiplier. A step of length
 s leaves gaps of order s², and a W far above that threshold charges for them far
 more than they are worth, which stalls the last iterations. So W drops to 1.5
-times the largest multiplier once the gaps are small, and a step that falls
-short of its predicted decrease gets a second-order correction.
+times the largest multiplier once the gaps are small. The penalty also holds
+every multiplier within ±W, so a multiplier sitting at that bound while gaps
+remain means W is too small, and it is tripled. A step that falls short of its
+predicted decrease gets a second-order correction.
 
 ## From multipliers to costates
 
