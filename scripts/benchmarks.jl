@@ -1,12 +1,12 @@
 # Reproduce the published minimum-fuel solutions with indirect shooting.
-# Writes results/benchmarks.csv.
+# Writes results/benchmarks.csv and results/random_starts.csv.
 #
 # The halo transfer starts from the published costates, which are printed to five
-# decimals. The published costates of the five-revolution transfer from GTO are
-# too coarsely rounded for that, so it starts from random costates: the
-# energy-optimal problem is solved first and followed to minimum fuel.
+# decimals. The published costates of the transfers from GTO are too coarsely
+# rounded for that, so those start from random costates: the energy-optimal
+# problem is solved first and followed to minimum fuel.
 #
-#   julia -t4 --project=scripts scripts/benchmarks.jl [seconds of random search]
+#   julia -t4 --project=scripts scripts/benchmarks.jl
 
 include("common.jl")
 
@@ -30,36 +30,32 @@ end
 # near 1e7, a miss of 1e-9 is the floor in Float64. 1e-8 is 4 m and 0.01 mm/s.
 const GTO_TOL = 1e-8
 
-function gto_search(p, seconds)
-    started = time()
-    tries = Threads.Atomic{Int}(0)
-    found, guard = SVector{7,Float64}[], ReentrantLock()
-    Threads.@threads for w in 1:Threads.nthreads()
-        rng = Xoshiro(100 + w)
-        while time() - started < seconds
-            # keep the best of 60 cheap propagations, then solve from it
-            best, start = Inf, nothing
-            for _ in 1:60
-                λ = energy_gradient_costates(rng, p)
-                e = propagate_extremal(p, λ, 1.0; reltol = 1e-7, abstol = 1e-7)
-                e === nothing && continue
-                miss = norm(shooting_residual(p, e))
-                miss < best && ((best, start) = (miss, λ))
-            end
-            start === nothing && continue
-            r = shoot(p, start, 1.0; maxiter = 40, tol = GTO_TOL)
-            Threads.atomic_add!(tries, 1)
-            r.converged && lock(() -> push!(found, r.λ0), guard)
+function gto_search(p, starts)
+    found = Vector{Union{Nothing,SVector{7,Float64}}}(nothing, starts)
+    Threads.@threads :greedy for i in 1:starts
+        rng = Xoshiro(i)
+        # keep the best of 60 cheap propagations, then solve from it
+        best, start = Inf, nothing
+        for _ in 1:60
+            λ = energy_gradient_costates(rng, p)
+            e = propagate_extremal(p, λ, 1.0; reltol = 1e-7, abstol = 1e-7)
+            e === nothing && continue
+            miss = norm(shooting_residual(p, e))
+            miss < best && ((best, start) = (miss, λ))
         end
+        start === nothing && continue
+        r = shoot(p, start, 1.0; maxiter = 40, tol = GTO_TOL)
+        r.converged && (found[i] = r.λ0)
     end
+    found = filter(!isnothing, found)
     distinct = SVector{7,Float64}[]
     for λ in found
         any(q -> norm(q - λ) < 1e-3 * norm(λ), distinct) || push!(distinct, λ)
     end
-    return distinct, length(found), tries[]
+    return distinct, length(found)
 end
 
-function main(seconds)
+function main(tries)
     rows = []
     p = l2_to_l1_halo()
     for ref in PUBLISHED_HALO
@@ -69,7 +65,7 @@ function main(seconds)
                      costate_difference = norm(r.λ0 - ref.λ0, Inf), start = "published costates"))
     end
     p = gto_to_l1_halo()
-    energy, hits, tries = gto_search(p, seconds)
+    energy, hits = gto_search(p, tries)
     println("energy-optimal GTO transfer: $hits of $tries random starts converged, $(length(energy)) distinct")
     fuel = Vector{Any}(undef, length(energy))
     Threads.@threads :dynamic for i in eachindex(energy)
@@ -93,4 +89,4 @@ function main(seconds)
                 followed_to_minimum_fuel = length(done))])
 end
 
-main(isempty(ARGS) ? 240.0 : parse(Float64, ARGS[1]))
+main(600)
