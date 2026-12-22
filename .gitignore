@@ -1,0 +1,7 @@
+planning/
+.DS_Store
+scripts/checkpoints/
+*.jl.cov
+*.jl.*.cov
+*.jl.mem
+lcov.info

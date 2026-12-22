@@ -1,0 +1,10 @@
+case,published_kg,found_kg,miss,costate_difference,start
+L2 to L1 halo,35.34,35.337042,1.3240293e-11,7.9444077e-06,published costates
+L2 to L1 halo,61.27,61.266552,3.3852032e-11,9.0709566e-05,published costates
+L2 to L1 halo,81.28,81.276517,1.0854529e-12,4.2642099e-06,published costates
+GTO to L1 halo (4 rev),140,NaN,NaN,NaN,random
+GTO to L1 halo (5 rev),134.4,134.37211,8.3259307e-09,8.9731754e-05,random
+GTO to L1 halo (6 rev),139.1,139.07239,1.2257699e-09,4.3337031e-05,random
+GTO to L1 halo (7 rev),153.5,153.49102,8.5626128e-10,4.2312095e-05,random
+GTO to L1 halo (8 rev),178.5,178.52098,9.5985156e-09,4.2345143e-05,random
+GTO to L1 halo (9 rev),219.7,219.72024,9.1366701e-09,4.7743074e-05,random

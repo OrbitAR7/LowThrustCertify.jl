@@ -1,0 +1,41 @@
+name = "LowThrustCertify"
+uuid = "92b8e23e-9690-4417-b804-a86ee216bcf7"
+version = "0.1.0"
+authors = ["Hamoud Alshammari"]
+
+[deps]
+Clarabel = "61c947e1-3e6d-4ee4-985a-eec8c727bd6e"
+JuMP = "4076af6c-e467-56ae-b986-b466b2749572"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+Logging = "56ddb016-857b-54e1-b83d-db4d58db5568"
+OrbitalMechanics = "250cb768-ee57-4cca-8e52-7aae82f4f625"
+OrdinaryDiffEqVerner = "79d7bb75-1356-48c1-b8c0-6832512096c2"
+SciMLBase = "0bca4576-84f4-4d90-8ffe-ffa030f20462"
+StaticArrays = "90137ffa-7385-5640-81b9-e52037218182"
+
+[sources]
+OrbitalMechanics = {rev = "98a43ae50553149c8d9322e7768f2193ee23c4d2", url = "https://github.com/OrbitAR7/orbital-mechanics-jl"}
+
+[compat]
+Aqua = "0.8"
+Clarabel = "0.11"
+ForwardDiff = "0.10, 1"
+JuMP = "1"
+LinearAlgebra = "1"
+Logging = "1"
+OrbitalMechanics = "1"
+OrdinaryDiffEqVerner = "2"
+Random = "1"
+SciMLBase = "3"
+StaticArrays = "1"
+Test = "1"
+julia = "1.10"
+
+[extras]
+Aqua = "4c88cf16-eb10-579e-8560-4a9242c79595"
+ForwardDiff = "f6369f11-7733-5829-9624-2563aa707210"
+Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[targets]
+test = ["Aqua", "ForwardDiff", "Random", "Test"]
