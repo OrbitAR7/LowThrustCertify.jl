@@ -210,6 +210,9 @@ function solve_convex(p::Transfer, times::AbstractVector, X::AbstractMatrix, W::
                       weight::Real = 10.0, stiffness::Real = 1.0, maxiter::Integer = 200,
                       defect_tol::Real = 1e-9, pull_tol::Real = 1e-6, curvature::Bool = true,
                       verbose::Bool = false)
+    # Final mass is worth 1, so below that a gap in mass costs less than it gains
+    # and the subproblem has no lower bound.
+    weight > 1 || throw(ArgumentError("weight must be above 1, the value of final mass in the cost"))
     times = collect(Float64, times)
     X, W, σ = Matrix{Float64}(X), Matrix{Float64}(W), Vector{Float64}(σ)
     X[:, 1] = [p.x0; 1.0]

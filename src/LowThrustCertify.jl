@@ -40,7 +40,7 @@ export Units, Transfer, with_thrust, fuel_kg, days, velocity_km_s, force_N, gto_
 export Throttle, OFF, PARTIAL, FULL, switching_function, switching_rate, switching_gradient, throttle,
        throttle_mode, extremal_rate, extremal_jacobian, hamiltonian
 export Extremal, final_mass, propagate_extremal, shooting_residual, shooting_jacobian, ShootingResult, shoot,
-       energy_to_fuel, random_costates
+       energy_to_fuel
 export ConvexSolution, propagate_interval, solve_convex, coast_blend, sample_extremal
 export Certificate, recover_costates, certify
 

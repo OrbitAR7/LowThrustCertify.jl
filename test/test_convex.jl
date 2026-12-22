@@ -41,6 +41,29 @@ end
     @test 1.8 < order(extra) < 2.2
 end
 
+@testset "gap penalty" begin
+    ex = free_space_exact()
+    p = ex.transfer
+    N = 20
+    times = range(0, p.tf, length = N + 1)
+    X = ones(7, N + 1)
+    X[1:6, :] = reduce(hcat, [p.x0 + t / p.tf * (p.xf - p.x0) for t in times])
+    solve(p; kw...) = solve_convex(p, times, X, zeros(3, N), zeros(N); kw...)
+    # The multiplier of the mass equation reaches 1, so a penalty of 1.005 is
+    # raised on the way. The answer must not depend on where the penalty started.
+    small, large = solve(p; weight = 1.005), solve(p)
+    @test small.converged
+    @test final_mass(small) ≈ final_mass(large) atol = 1e-8
+    @test_throws ArgumentError solve(p; weight = 0.5)
+    # With a fifth of the thrust the target is out of reach: burning all the way,
+    # half of it to brake, covers less than T tf²/4 / (final mass).
+    weak = with_thrust(p, 0.2 * p.tmax)
+    @test weak.tmax * p.tf^2 / 4 / (1 - weak.tmax * p.tf / p.c) < norm(p.xf[1:3])
+    s = solve(weak)
+    @test !s.converged
+    @test s.reason == "the gaps cannot be closed from this guess"
+end
+
 @testset "certification on the L2 to L1 halo transfer" begin
     p = l2_to_l1_halo()
     published = SVector(-0.02195, 0.00659, 0.07490, -0.04314, 0.03615, 0.03842, 0.03489)   # 61.27 kg
@@ -60,4 +83,19 @@ end
                             vcat(-s.multipliers[1:6, :], s.multipliers[7:7, :]), s.initial_transition, s.defect,
                             s.pull, s.converged, s.iterations, s.reason)
     @test certify(p, broken).angle_rms_deg > 90
+end
+
+@testset "cold start on the L2 to L1 halo transfer" begin
+    # Two coasting arcs blended together, with no thrust and no knowledge of any
+    # solution, have to lead to one of the published ones and pass the check.
+    p = l2_to_l1_halo()
+    @test days(p, p.tf) ≈ 12.7
+    times = range(0, p.tf, length = 31)
+    X, W, σ = coast_blend(p, times; middle = 0.4, width = 0.19, offset = (0.07, 0.07, 0.15))
+    @test all(iszero, W) && all(iszero, σ)
+    s = solve_convex(p, times, X, W, σ)
+    @test s.converged
+    c = certify(p, s)
+    @test c.certified
+    @test fuel_kg(p, final_mass(c.shooting.extremal)) ≈ 61.27 atol = 0.005
 end

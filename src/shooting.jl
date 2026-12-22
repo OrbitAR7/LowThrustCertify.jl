@@ -191,17 +191,3 @@ function energy_to_fuel(p::Transfer, λ0::AbstractVector; first::Real = 1.0, las
     end
     return current
 end
-
-"""
-    random_costates(rng)
-
-Initial costates for a random start. Eight numbers are drawn uniformly on the
-unit sphere, the last being the multiplier of the cost, as in the normalization
-of Jiang, Baoyin & Li (2012); dividing by it gives costates in the units used
-here. The cost multiplier and λm are taken positive.
-"""
-function random_costates(rng)
-    v = randn(rng, SVector{8,Float64})
-    v /= norm(v)
-    return SVector(v[1], v[2], v[3], v[4], v[5], v[6], abs(v[7])) / abs(v[8])
-end
