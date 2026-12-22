@@ -28,3 +28,18 @@ end
         @test abs(r.λ0[7] - λ[7]) < (fuel == 61.27 ? 1e-4 : 2e-5)
     end
 end
+
+# Dense output against an integration that stops at the sampled time. The branch
+# of the throttle law changes along the way, and interpolating an arc with the
+# branch of another one gives errors near 1e-2.
+@testset "dense output between switches" begin
+    p = l2_to_l1_halo()
+    λ0 = SVector(0.12603, -0.07665, -0.05635, 0.03999, -0.00518, -0.06410, 0.02236)
+    e = propagate_extremal(p, λ0, 0.0; dense = true)
+    @test length(e.switches) >= 4
+    worst = maximum(range(0.02, 0.99, length = 40) * p.tf) do t
+        stop = Transfer(p.field, p.x0, p.xf, t, p.tmax, p.c, p.units)
+        norm(propagate_extremal(stop, λ0, 0.0).yf - e.solution(t))
+    end
+    @test worst < 1e-9
+end

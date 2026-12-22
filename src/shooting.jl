@@ -89,7 +89,9 @@ function propagate_extremal(p::Transfer, λ0::AbstractVector, ε::Real; sensitiv
     prob = ODEProblem((Y, b, t) -> _rate(Y, p, b), Y0, (0.0, p.tf), b)
     # the solver's warnings are silenced because a failure is returned, not hidden
     sol = with_logger(NullLogger()) do
-        solve(prob, Vern9(); reltol, abstol, maxiters, callback = CallbackSet(events...),
+        # Lazy interpolation would evaluate its extra stages after the solve, with
+        # the throttle branch of the last arc instead of the one in force.
+        solve(prob, Vern9(lazy = false); reltol, abstol, maxiters, callback = CallbackSet(events...),
               dense, save_everystep = dense)
     end
     sol.retcode == ReturnCode.Success || return nothing

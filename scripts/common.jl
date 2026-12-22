@@ -4,7 +4,10 @@
 using LowThrustCertify
 using StaticArrays, LinearAlgebra, Printf, Random, Dates, Pkg
 
-BLAS.set_num_threads(1)          # the scripts use Julia threads instead
+# The scripts use Julia threads. An OpenMP build of OpenBLAS ignores
+# `BLAS.set_num_threads` inside them, so set OMP_NUM_THREADS=1 as well when
+# running one directly; reproduce_all.jl does.
+BLAS.set_num_threads(1)
 
 const ROOT = dirname(@__DIR__)
 const RESULTS = joinpath(ROOT, "results")
