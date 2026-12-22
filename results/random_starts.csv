@@ -1,2 +1,2 @@
 case,converged,tries,distinct,followed_to_minimum_fuel
-GTO to L1 halo, energy-optimal,70,600,5,5
+energy-optimal GTO to L1 halo,70,600,5,5
